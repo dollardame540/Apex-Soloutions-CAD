@@ -1,0 +1,37 @@
+name: Native Windows CAD build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test database and dispatch services
+        run: go test -count=1 -v ./...
+      - name: Build native GUI executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          go build -trimpath -ldflags "-H=windowsgui" -o dist/ApexCAD_Native.exe .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path dist/ApexCAD_Native.exe)) { throw "Executable not found" }
+          Copy-Item README.md,QA.txt dist/
+          Get-FileHash dist/ApexCAD_Native.exe -Algorithm SHA256 | Format-List | Out-File dist/SHA256.txt
+      - name: Upload Windows evaluation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexCAD-Native-Windows-x64
+          path: dist/
+          if-no-files-found: error
