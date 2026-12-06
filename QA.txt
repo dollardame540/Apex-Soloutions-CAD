@@ -1,0 +1,6 @@
+Local evaluation build verification:
+- Direct service integration test: passed (setup, configuration, contacts, units, custom commands, incident lifecycle, history, stale updates, partitioning, permission denials, restart persistence).
+- Windows x64 cross-compilation: passed.
+- Executable PE subsystem: Windows GUI.
+- Actual Windows graphical runtime: not tested.
+- Use fictional data only.
